@@ -1,13 +1,31 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Shield, Upload, BarChart3, Lock, ArrowRight, FileCode, Zap, Eye, Activity, CheckCircle, Sparkles, Layers, TrendingUp, Brain, Code, Server, MessageCircle, Info, X } from 'lucide-react';
 import Link from 'next/link';
 import { getAlgorithmInfo, type AlgorithmInfo } from '@/lib/algorithmInfo';
+import { CybersecurityBackground } from '@/components/ui/cybersecurity-background';
+import { HexGrid } from '@/components/ui/hex-grid';
+import { GlitchText } from '@/components/ui/glitch-text';
+import { FloatingNavbar } from '@/components/ui/floating-navbar';
+import { motion } from 'framer-motion';
+import { EnhancedImage, unsplashImages } from '@/components/ui/enhanced-image';
+import { FeatureCard } from '@/components/ui/feature-card';
 
 export default function Home() {
   const [showAlgorithmInfo, setShowAlgorithmInfo] = useState(false);
   const [selectedAlgorithm, setSelectedAlgorithm] = useState<AlgorithmInfo | null>(null);
+
+  // Animate words on mount
+  useEffect(() => {
+    const words = document.querySelectorAll<HTMLElement>('.animate-word');
+    words.forEach((word) => {
+      const delay = parseInt(word.getAttribute('data-delay') || '0', 10);
+      setTimeout(() => {
+        word.style.animation = 'word-appear 0.8s ease-out forwards';
+      }, delay);
+    });
+  }, []);
 
   const handleAlgorithmClick = (algorithmName: string) => {
     const info = getAlgorithmInfo(algorithmName);
@@ -17,79 +35,162 @@ export default function Home() {
     }
   };
 
+  const features = [
+    {
+      title: 'AI-Powered Detection',
+      description: 'Advanced machine learning models trained on thousands of cryptographic implementations',
+      icon: Brain,
+      imageSrc: unsplashImages.ai[0],
+    },
+    {
+      title: 'Multi-Architecture Support',
+      description: 'Analyze binaries from ARM, x86, MIPS, and more with unified analysis',
+      icon: Layers,
+      imageSrc: unsplashImages.code[0],
+    },
+    {
+      title: 'Real-time Analysis',
+      description: 'Get instant results with our optimized detection pipeline',
+      icon: Zap,
+      imageSrc: unsplashImages.security[0],
+    },
+    {
+      title: 'Blockchain Integration',
+      description: 'Detect and analyze blockchain-related cryptographic protocols',
+      icon: Shield,
+      imageSrc: unsplashImages.blockchain[0],
+    },
+    {
+      title: 'Enterprise Security',
+      description: 'Bank-grade security with encrypted data transmission and storage',
+      icon: Lock,
+      imageSrc: unsplashImages.security[1],
+    },
+    {
+      title: 'Cloud Infrastructure',
+      description: 'Scalable cloud-based processing for large batch analysis',
+      icon: Server,
+      imageSrc: unsplashImages.server[0],
+    },
+  ];
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-950">
-      {/* Navigation */}
-      <nav className="border-b border-slate-800/50 bg-slate-950/80 backdrop-blur-xl sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="p-2 bg-blue-500/20 rounded-lg">
-                <Shield className="w-5 h-5 text-blue-400" />
-              </div>
-              <span className="text-lg font-bold text-white">Crypto Analyzer</span>
-            </Link>
-            <div className="flex items-center gap-6">
-              <a href="#features" className="text-sm text-slate-400 hover:text-white transition-colors">
-                Features
-              </a>
-              <a href="#how-it-works" className="text-sm text-slate-400 hover:text-white transition-colors">
-                How It Works
-              </a>
-              <a href="#algorithms" className="text-sm text-slate-400 hover:text-white transition-colors">
-                Algorithms
-              </a>
-              <Link 
-                href="/classifier"
-                className="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition-all font-medium flex items-center gap-2"
-              >
-                <Sparkles className="w-4 h-4" />
-                Classifier
-              </Link>
-              <Link 
-                href="/chatbot"
-                className="px-4 py-2 text-sm bg-slate-800 hover:bg-slate-700 text-white rounded-xl transition-all font-medium flex items-center gap-2"
-              >
-                <MessageCircle className="w-4 h-4" />
-                AI Chat
-              </Link>
-              <Link 
-                href="/dashboard"
-                className="px-6 py-2.5 text-sm bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white rounded-xl transition-all font-semibold shadow-lg shadow-blue-500/30 hover:scale-105"
-              >
-                Launch App
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
+    <div className="min-h-screen relative overflow-hidden">
+      {/* Background Effects */}
+      <CybersecurityBackground />
+      <div className="absolute inset-0 z-0">
+        <HexGrid className="opacity-5" />
+      </div>
+      
+      {/* Floating Navigation */}
+      <FloatingNavbar />
 
       {/* Hero Section */}
-      <section className="relative pt-32 pb-24 px-4 sm:px-6 lg:px-8">
-        {/* Animated Background */}
+      <section className="relative pt-12 pb-24 px-4 sm:px-6 lg:px-8 z-10">
+        {/* Hero Image Background */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="relative w-full h-full">
+            <EnhancedImage
+              src={unsplashImages.hero[0]}
+              alt="Hero background"
+              className="w-full h-full opacity-20"
+              priority
+            />
+          </div>
+        </div>
+
+        {/* Animated Background Orbs */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse" />
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse delay-1000" />
+          <motion.div
+            animate={{
+              scale: [1, 1.2, 1],
+              opacity: [0.3, 0.5, 0.3],
+            }}
+            transition={{
+              duration: 8,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+            className="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl"
+          />
+          <motion.div
+            animate={{
+              scale: [1, 1.3, 1],
+              opacity: [0.3, 0.5, 0.3],
+            }}
+            transition={{
+              duration: 10,
+              repeat: Infinity,
+              ease: 'easeInOut',
+              delay: 1,
+            }}
+            className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl"
+          />
         </div>
         
         <div className="relative max-w-6xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-blue-500/20 rounded-full text-blue-300 text-sm mb-8 backdrop-blur-sm">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-blue-500/20 rounded-full text-blue-300 text-sm mb-8 backdrop-blur-sm"
+          >
             <Sparkles className="w-4 h-4" />
             <span className="font-medium">AI-Powered Cryptographic Detection</span>
-          </div>
+          </motion.div>
           
-          <h1 className="text-6xl md:text-7xl font-black text-white mb-6 leading-tight">
-            <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-              Advanced Firmware
-            </span>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="mb-6"
+          >
+            <GlitchText 
+              text="CRYPTO ANALYZER" 
+              as="h1" 
+              className="text-6xl md:text-7xl font-black mb-4"
+            />
+          </motion.div>
+          
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            className="text-4xl md:text-5xl font-bold text-white mb-6 leading-tight"
+          >
+            <div className="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+              <span className="animate-word opacity-0 inline-block mx-0.5" data-delay="400">Advanced</span>
+              <span className="animate-word opacity-0 inline-block mx-0.5" data-delay="500">Firmware</span>
+            </div>
             <br />
-            <span>Security Analysis</span>
-          </h1>
+            <span className="animate-word opacity-0 inline-block mx-0.5" data-delay="600">Security</span>{' '}
+            <span className="animate-word opacity-0 inline-block mx-0.5" data-delay="700">Analysis</span>
+          </motion.h2>
           
-          <p className="text-xl md:text-2xl text-slate-300 mb-12 max-w-3xl mx-auto leading-relaxed font-light">
-            Identify cryptographic algorithms and security vulnerabilities in firmware binaries 
-            using state-of-the-art machine learning. Enterprise-grade analysis in seconds.
-          </p>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.6 }}
+            className="text-xl md:text-2xl text-slate-300 mb-12 max-w-3xl mx-auto leading-relaxed font-light"
+          >
+            <span className="animate-word opacity-0 inline-block mx-0.5" data-delay="800">Identify</span>{' '}
+            <span className="animate-word opacity-0 inline-block mx-0.5" data-delay="850">cryptographic</span>{' '}
+            <span className="animate-word opacity-0 inline-block mx-0.5" data-delay="900">algorithms</span>{' '}
+            <span className="animate-word opacity-0 inline-block mx-0.5" data-delay="950">and</span>{' '}
+            <span className="animate-word opacity-0 inline-block mx-0.5" data-delay="1000">security</span>{' '}
+            <span className="animate-word opacity-0 inline-block mx-0.5" data-delay="1050">vulnerabilities</span>{' '}
+            <span className="animate-word opacity-0 inline-block mx-0.5" data-delay="1100">in</span>{' '}
+            <span className="animate-word opacity-0 inline-block mx-0.5" data-delay="1150">firmware</span>{' '}
+            <span className="animate-word opacity-0 inline-block mx-0.5" data-delay="1200">binaries</span>{' '}
+            <span className="animate-word opacity-0 inline-block mx-0.5" data-delay="1250">using</span>{' '}
+            <span className="animate-word opacity-0 inline-block mx-0.5" data-delay="1300">state-of-the-art</span>{' '}
+            <span className="animate-word opacity-0 inline-block mx-0.5" data-delay="1350">machine</span>{' '}
+            <span className="animate-word opacity-0 inline-block mx-0.5" data-delay="1400">learning.</span>{' '}
+            <span className="animate-word opacity-0 inline-block mx-0.5" data-delay="1450">Enterprise-grade</span>{' '}
+            <span className="animate-word opacity-0 inline-block mx-0.5" data-delay="1500">analysis</span>{' '}
+            <span className="animate-word opacity-0 inline-block mx-0.5" data-delay="1550">in</span>{' '}
+            <span className="animate-word opacity-0 inline-block mx-0.5" data-delay="1600">seconds.</span>
+          </motion.p>
           
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
             <Link

@@ -4,6 +4,8 @@ import { useState, useRef, useEffect } from 'react';
 import { Shield, Home, BarChart3, History, Settings, MessageCircle, X, Send, Bot, User, Loader2, AlertCircle, Check } from 'lucide-react';
 import Link from 'next/link';
 import { ollamaClient, type OllamaMessage } from '@/lib/ollama';
+import { HeroSection } from '@/components/ui/hero-section';
+import { FloatingNavbar } from '@/components/ui/floating-navbar';
 
 interface ChatMessage extends OllamaMessage {
   id: string;
@@ -25,9 +27,7 @@ export default function Chatbot() {
     loadChatHistory();
   }, []);
 
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+  // Removed auto-scroll to prevent glitching during AI streaming
 
   const checkOllamaStatus = async () => {
     try {
@@ -68,7 +68,7 @@ export default function Chatbot() {
   };
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({ behavior: 'auto' });
   };
 
   const handleSend = async () => {
@@ -160,72 +160,45 @@ export default function Chatbot() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-950">
-      {/* Header */}
-      <header className="border-b border-slate-800/50 bg-slate-950/80 backdrop-blur-xl sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-              <Shield className="w-6 h-6 text-blue-400" />
-              <span className="text-lg font-semibold text-white">Crypto Analyzer</span>
-            </Link>
-            <nav className="flex items-center gap-6">
-              <Link href="/" className="text-slate-400 hover:text-white transition-colors flex items-center gap-2">
-                <Home className="w-4 h-4" />
-                <span className="hidden sm:inline">Home</span>
-              </Link>
-              <Link href="/dashboard" className="text-slate-400 hover:text-white transition-colors flex items-center gap-2">
-                <BarChart3 className="w-4 h-4" />
-                <span className="hidden sm:inline">Dashboard</span>
-              </Link>
-              <Link href="/history" className="text-slate-400 hover:text-white transition-colors flex items-center gap-2">
-                <History className="w-4 h-4" />
-                <span className="hidden sm:inline">History</span>
-              </Link>
-              <Link href="/chatbot" className="text-blue-400 font-medium flex items-center gap-2">
-                <MessageCircle className="w-4 h-4" />
-                <span className="hidden sm:inline">AI Assistant</span>
-              </Link>
-              <Link href="/settings" className="text-slate-400 hover:text-white transition-colors flex items-center gap-2">
-                <Settings className="w-4 h-4" />
-                <span className="hidden sm:inline">Settings</span>
-              </Link>
-            </nav>
-            
-            {/* Ollama Status */}
-            <div className="flex items-center gap-2">
-              {ollamaStatus === 'online' ? (
-                <>
-                  <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-                  <span className="text-xs text-green-400 hidden sm:inline">Ollama Online</span>
-                </>
-              ) : ollamaStatus === 'offline' ? (
-                <>
-                  <div className="w-2 h-2 bg-red-400 rounded-full" />
-                  <span className="text-xs text-red-400 hidden sm:inline">Ollama Offline</span>
-                </>
-              ) : (
-                <>
-                  <div className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse" />
-                  <span className="text-xs text-yellow-400 hidden sm:inline">Checking...</span>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      </header>
+    <div className="h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-950 flex flex-col overflow-hidden">
+      {/* Floating Navbar */}
+      <FloatingNavbar />
 
-      {/* Main Content */}
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 h-[calc(100vh-8rem)]">
+      {/* Main Content - Full Screen */}
+      <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-[50px] pb-4 overflow-hidden">
         <div className="flex flex-col h-full">
-          {/* Header */}
-          <div className="mb-6">
+          {/* Compact Header with Ollama Status */}
+          <div className="mb-2 flex-shrink-0">
             <div className="flex items-center justify-between">
               <div>
-                <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent mb-2">
-                  AI Assistant
+                <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-500 bg-clip-text text-transparent mb-1">
+                  AI Security Assistant
                 </h1>
-                <p className="text-slate-400 text-lg">Ask questions about cryptography and firmware analysis</p>
+                <div className="flex items-center gap-3">
+                  <p className="text-slate-300 text-xs flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-pulse"></span>
+                    Ask questions about cryptography, firmware analysis, and security
+                  </p>
+                  {/* Ollama Status */}
+                  <div className="flex items-center gap-2 px-3 py-1 bg-slate-800/50 rounded-full border border-slate-700/50">
+                    {ollamaStatus === 'online' ? (
+                      <>
+                        <div className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" />
+                        <span className="text-xs text-green-400 font-medium">Ollama Online</span>
+                      </>
+                    ) : ollamaStatus === 'offline' ? (
+                      <>
+                        <div className="w-1.5 h-1.5 bg-red-400 rounded-full" />
+                        <span className="text-xs text-red-400 font-medium">Ollama Offline</span>
+                      </>
+                    ) : (
+                      <>
+                        <div className="w-1.5 h-1.5 bg-yellow-400 rounded-full animate-pulse" />
+                        <span className="text-xs text-yellow-400 font-medium">Checking...</span>
+                      </>
+                    )}
+                  </div>
+                </div>
               </div>
               <div className="flex items-center gap-3">
                 {/* Model Selector */}
@@ -233,7 +206,7 @@ export default function Chatbot() {
                   <select
                     value={currentModel}
                     onChange={(e) => handleModelChange(e.target.value)}
-                    className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-blue-500 focus:outline-none"
+                    className="px-4 py-2 bg-slate-800/80 backdrop-blur-sm border border-slate-600/50 rounded-xl text-slate-200 text-xs font-medium focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all shadow-lg shadow-slate-900/50 hover:bg-slate-700/80"
                   >
                     {availableModels.map(model => (
                       <option key={model} value={model}>{model}</option>
@@ -243,7 +216,7 @@ export default function Chatbot() {
                 <button
                   onClick={clearChat}
                   disabled={messages.length === 0}
-                  className="px-4 py-2 bg-slate-800 border border-slate-700 hover:bg-slate-700 text-white rounded-lg transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-4 py-2 bg-slate-800/80 backdrop-blur-sm border border-slate-600/50 hover:bg-red-500/20 hover:border-red-500/50 text-slate-200 hover:text-red-300 rounded-xl transition-all text-xs font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-slate-800/80 disabled:hover:border-slate-600/50 disabled:hover:text-slate-200 shadow-lg shadow-slate-900/50"
                 >
                   Clear Chat
                 </button>
@@ -253,111 +226,104 @@ export default function Chatbot() {
 
           {/* Ollama Offline Warning */}
           {ollamaStatus === 'offline' && (
-            <div className="mb-4 p-4 bg-red-900/30 border border-red-500/50 rounded-xl flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+            <div className="mb-4 p-4 bg-gradient-to-r from-red-900/40 to-orange-900/40 backdrop-blur-sm border border-red-500/40 rounded-2xl flex items-start gap-3 flex-shrink-0 shadow-lg shadow-red-900/20">
+              <div className="flex-shrink-0 w-10 h-10 bg-red-500/20 rounded-xl flex items-center justify-center border border-red-400/30">
+                <AlertCircle className="w-5 h-5 text-red-300 animate-pulse" />
+              </div>
               <div>
-                <p className="text-red-200 font-medium">Ollama is offline</p>
-                <p className="text-red-300 text-sm mt-1">
-                  Please start Ollama to use the AI assistant. Run: <code className="bg-red-950/50 px-2 py-0.5 rounded">ollama serve</code>
+                <p className="text-red-100 font-semibold text-sm mb-1">🔴 Ollama Service Offline</p>
+                <p className="text-red-200/90 text-xs leading-relaxed">
+                  Please start the Ollama service to use AI features. Run: <code className="bg-red-950/60 px-2 py-1 rounded border border-red-700/50 text-red-200 font-mono">ollama serve</code>
                 </p>
               </div>
             </div>
           )}
 
-          {/* Chat Messages */}
-          <div className="flex-1 bg-slate-900/50 border border-slate-800/50 rounded-2xl p-6 overflow-y-auto backdrop-blur-sm mb-4">
-            {messages.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-center">
-                <div className="p-6 bg-blue-500/20 rounded-2xl mb-6">
-                  <Bot className="w-16 h-16 text-blue-400" />
-                </div>
-                <h3 className="text-2xl font-bold text-white mb-3">Welcome to AI Assistant</h3>
-                <p className="text-slate-400 max-w-md mb-6">
-                  Ask me anything about cryptography, firmware analysis, security vulnerabilities, or algorithm detection.
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl">
-                  {[
-                    'What is AES encryption?',
-                    'How to analyze firmware binaries?',
-                    'Explain RSA algorithm',
-                    'What are common crypto vulnerabilities?',
-                  ].map((suggestion, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => setInput(suggestion)}
-                      className="px-4 py-3 bg-slate-800/50 border border-slate-700 hover:border-slate-600 hover:bg-slate-800 text-slate-300 rounded-lg transition-all text-sm text-left"
-                    >
-                      {suggestion}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-6">
+          {/* Chat Messages - Full Height */}
+          <div className="flex-1 relative rounded-2xl min-h-0 overflow-hidden shadow-2xl">
+            {/* Hero Section with slide-up fade-out animation */}
+            <div 
+              className={`absolute inset-0 z-10 transition-all duration-1000 ease-out ${
+                messages.length > 0 ? 'opacity-0 -translate-y-20 pointer-events-none' : 'opacity-100 translate-y-0'
+              }`}
+            >
+              <HeroSection />
+            </div>
+            
+            {/* Chat Messages Container with slide-up fade-in */}
+            <div 
+              className={`h-full bg-gradient-to-b from-slate-900/60 to-slate-900/80 backdrop-blur-sm border border-slate-700/40 rounded-2xl p-6 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-slate-900/50 transition-all duration-1000 ease-out ${
+                messages.length === 0 ? 'opacity-0 translate-y-10 pointer-events-none' : 'opacity-100 translate-y-0'
+              }`}
+              style={{ maxHeight: '100%' }}
+            >
+              <div className="space-y-4">
                 {messages.map((message) => (
                   <div
                     key={message.id}
-                    className={`flex gap-4 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                    className={`flex gap-3 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
                   >
                     {message.role === 'assistant' && (
-                      <div className="flex-shrink-0 w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center">
-                        <Bot className="w-5 h-5 text-blue-400" />
+                      <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-blue-500/30 to-cyan-500/30 rounded-xl flex items-center justify-center border border-blue-400/20 shadow-lg shadow-blue-500/10">
+                        <Bot className="w-5 h-5 text-blue-300" />
                       </div>
                     )}
                     <div
-                      className={`max-w-[80%] px-5 py-3 rounded-2xl ${
+                      className={`max-w-[75%] px-4 py-3 rounded-2xl shadow-lg ${
                         message.role === 'user'
-                          ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white'
-                          : 'bg-slate-800/50 border border-slate-700/50 text-slate-200'
+                          ? 'bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-500 text-white border border-blue-400/30 shadow-blue-500/20'
+                          : 'bg-slate-800/80 backdrop-blur-sm border border-slate-600/50 text-slate-100 shadow-slate-900/50'
                       }`}
                     >
-                      <p className="whitespace-pre-wrap leading-relaxed">{message.content}</p>
-                      <p className="text-xs opacity-60 mt-2">
+                      <p className="whitespace-pre-wrap leading-relaxed text-sm">{message.content}</p>
+                      <p className={`text-xs mt-2 flex items-center gap-1 ${
+                        message.role === 'user' ? 'text-blue-100/70' : 'text-slate-400'
+                      }`}>
                         {message.timestamp.toLocaleTimeString()}
                       </p>
                     </div>
                     {message.role === 'user' && (
-                      <div className="flex-shrink-0 w-8 h-8 bg-purple-500/20 rounded-lg flex items-center justify-center">
-                        <User className="w-5 h-5 text-purple-400" />
+                      <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-purple-500/30 to-pink-500/30 rounded-xl flex items-center justify-center border border-purple-400/20 shadow-lg shadow-purple-500/10">
+                        <User className="w-5 h-5 text-purple-300" />
                       </div>
                     )}
                   </div>
                 ))}
                 {isLoading && (
-                  <div className="flex gap-4 justify-start">
-                    <div className="flex-shrink-0 w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center">
-                      <Bot className="w-5 h-5 text-blue-400" />
+                  <div className="flex gap-3 justify-start">
+                    <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-blue-500/30 to-cyan-500/30 rounded-xl flex items-center justify-center border border-blue-400/20 shadow-lg shadow-blue-500/10">
+                      <Bot className="w-5 h-5 text-blue-300" />
                     </div>
-                    <div className="px-5 py-3 bg-slate-800/50 border border-slate-700/50 rounded-2xl">
+                    <div className="px-4 py-3 bg-slate-800/80 backdrop-blur-sm border border-slate-600/50 rounded-2xl shadow-lg shadow-slate-900/50">
                       <Loader2 className="w-5 h-5 text-blue-400 animate-spin" />
                     </div>
                   </div>
                 )}
                 <div ref={messagesEndRef} />
               </div>
-            )}
+            </div>
           </div>
 
-          {/* Input Area */}
-          <div className="bg-slate-900/50 border border-slate-800/50 rounded-2xl p-4 backdrop-blur-sm">
+          {/* Input Area - Enhanced */}
+          <div className="bg-slate-800/60 backdrop-blur-xl border border-slate-600/40 rounded-2xl p-4 flex-shrink-0 shadow-2xl shadow-slate-950/50">
             <div className="flex gap-3">
               <textarea
                 ref={inputRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyPress={handleKeyPress}
-                placeholder={ollamaStatus === 'offline' ? 'Ollama is offline...' : 'Ask me anything about cryptography...'}
+                placeholder={ollamaStatus === 'offline' ? '⚠️ Ollama is offline...' : '💬 Ask me anything about cryptography, algorithms, or security...'}
                 disabled={isLoading || ollamaStatus === 'offline'}
-                className="flex-1 px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none resize-none disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 px-4 py-3 bg-slate-900/80 backdrop-blur-sm border border-slate-700/50 rounded-xl text-slate-100 text-sm placeholder-slate-400 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 focus:outline-none resize-none disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-inner"
                 rows={2}
               />
               <button
                 onClick={handleSend}
                 disabled={!input.trim() || isLoading || ollamaStatus === 'offline'}
-                className={`px-6 py-3 rounded-xl font-semibold transition-all flex items-center gap-2 ${
+                className={`px-5 py-3 rounded-xl font-semibold transition-all flex items-center justify-center gap-2 shadow-lg ${
                   !input.trim() || isLoading || ollamaStatus === 'offline'
-                    ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                    : 'bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white shadow-lg hover:scale-105'
+                    ? 'bg-slate-700/50 text-slate-400 cursor-not-allowed border border-slate-600/30'
+                    : 'bg-gradient-to-br from-blue-500 via-cyan-500 to-blue-600 hover:from-blue-400 hover:via-cyan-400 hover:to-blue-500 text-white shadow-cyan-500/30 hover:shadow-cyan-500/50 hover:scale-105 border border-cyan-400/30'
                 }`}
               >
                 {isLoading ? (
@@ -367,9 +333,18 @@ export default function Chatbot() {
                 )}
               </button>
             </div>
-            <p className="text-xs text-slate-500 mt-2">
-              Press Enter to send, Shift + Enter for new line
-            </p>
+            <div className="flex items-center justify-between mt-2">
+              <p className="text-xs text-slate-400 flex items-center gap-1.5">
+                <span className="text-slate-500">💡</span>
+                Press <kbd className="px-1.5 py-0.5 bg-slate-700/50 border border-slate-600 rounded text-xs">Enter</kbd> to send
+              </p>
+              {ollamaStatus === 'online' && (
+                <p className="text-xs text-green-400/80 flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></span>
+                  Ready
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </main>

@@ -15,35 +15,42 @@ export const CybersecurityBackground: React.FC = () => {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
-    // Binary matrix rain effect
-    const fontSize = 14;
-    const columns = Math.floor(canvas.width / fontSize);
-    const drops: number[] = Array(columns).fill(1);
-    const chars = '01';
+    // Subtle geometric grid pattern instead of rain
+    let offset = 0;
+    let animationFrameId: number;
 
     const draw = () => {
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+      // Clear with dark background
+      ctx.fillStyle = 'rgba(2, 6, 23, 1)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      ctx.fillStyle = '#0f0';
-      ctx.font = `${fontSize}px monospace`;
+      // Draw subtle moving grid
+      ctx.strokeStyle = 'rgba(59, 130, 246, 0.03)';
+      ctx.lineWidth = 1;
 
-      for (let i = 0; i < drops.length; i++) {
-        const text = chars[Math.floor(Math.random() * chars.length)];
-        const x = i * fontSize;
-        const y = drops[i] * fontSize;
-
-        ctx.fillStyle = `rgba(0, 255, 65, ${Math.random() * 0.5 + 0.3})`;
-        ctx.fillText(text, x, y);
-
-        if (y > canvas.height && Math.random() > 0.975) {
-          drops[i] = 0;
-        }
-        drops[i]++;
+      const gridSize = 50;
+      
+      // Vertical lines
+      for (let x = 0; x < canvas.width; x += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(x + offset % gridSize, 0);
+        ctx.lineTo(x + offset % gridSize, canvas.height);
+        ctx.stroke();
       }
+
+      // Horizontal lines
+      for (let y = 0; y < canvas.height; y += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(0, y + offset % gridSize);
+        ctx.lineTo(canvas.width, y + offset % gridSize);
+        ctx.stroke();
+      }
+
+      offset += 0.2;
+      animationFrameId = requestAnimationFrame(draw);
     };
 
-    const interval = setInterval(draw, 50);
+    draw();
 
     const handleResize = () => {
       canvas.width = window.innerWidth;
@@ -53,7 +60,7 @@ export const CybersecurityBackground: React.FC = () => {
     window.addEventListener('resize', handleResize);
 
     return () => {
-      clearInterval(interval);
+      cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', handleResize);
     };
   }, []);
@@ -61,8 +68,9 @@ export const CybersecurityBackground: React.FC = () => {
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 pointer-events-none opacity-20 z-0"
-      style={{ mixBlendMode: 'screen' }}
+      className="fixed inset-0 pointer-events-none z-0"
+      style={{ background: 'rgb(2, 6, 23)' }}
     />
   );
 };
+

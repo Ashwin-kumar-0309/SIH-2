@@ -4,6 +4,9 @@ import { Inter, Fira_Code } from 'next/font/google';
 import './globals.css';
 import { Providers } from '@/components/providers';
 import { Toaster } from 'sonner';
+import { PageTransition } from '@/components/ui/page-transition';
+import { GradientBackground } from '@/components/ui/gradient-background';
+import { TopLoadingBar } from '@/components/ui/top-loading-bar';
 
 const inter = Inter({ 
   subsets: ['latin'],
@@ -41,8 +44,12 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <body className={`${inter.variable} ${firaCode.variable} font-sans antialiased bg-cyber-900 text-cyber-50`}>
+        <GradientBackground />
+        <TopLoadingBar />
         <Providers>
-          {children}
+          <PageTransition>
+            {children}
+          </PageTransition>
           <Toaster 
             theme="dark"
             position="top-right"

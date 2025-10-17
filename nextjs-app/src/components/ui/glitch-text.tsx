@@ -16,41 +16,55 @@ export const GlitchText: React.FC<GlitchTextProps> = ({
 }) => {
   return (
     <Component className={`relative inline-block ${className}`}>
+      {/* Main text - clean white */}
+      <span className="relative z-10 text-white">
+        {text}
+      </span>
+
+      {/* Light gray glitch layer */}
       <motion.span
-        className="relative z-10"
+        className="absolute inset-0 text-slate-400 opacity-70"
         animate={{
-          textShadow: [
-            '0 0 0px rgba(6, 182, 212, 0)',
-            '2px 2px 4px rgba(6, 182, 212, 0.8), -2px -2px 4px rgba(236, 72, 153, 0.8)',
-            '0 0 0px rgba(6, 182, 212, 0)',
+          clipPath: [
+            'polygon(0 0, 100% 0, 100% 45%, 0 45%)',
+            'polygon(0 60%, 100% 60%, 100% 100%, 0 100%)',
+            'polygon(0 20%, 100% 20%, 100% 60%, 0 60%)',
+            'polygon(0 0, 100% 0, 100% 45%, 0 45%)',
           ],
+          x: [-4, 4, -4, 4, -4],
         }}
         transition={{
-          duration: 2,
+          duration: 0.3,
           repeat: Infinity,
-          repeatType: 'reverse',
+          repeatDelay: 1.5,
         }}
       >
         {text}
       </motion.span>
-      <span
-        className="absolute inset-0 opacity-70 text-cyan-500"
-        style={{
-          clipPath: 'polygon(0 0, 100% 0, 100% 45%, 0 45%)',
-          transform: 'translateX(-2px)',
+
+      {/* Dark gray glitch layer */}
+      <motion.span
+        className="absolute inset-0 text-slate-600 opacity-70"
+        animate={{
+          clipPath: [
+            'polygon(0 55%, 100% 55%, 100% 100%, 0 100%)',
+            'polygon(0 0, 100% 0, 100% 40%, 0 40%)',
+            'polygon(0 40%, 100% 40%, 100% 80%, 0 80%)',
+            'polygon(0 55%, 100% 55%, 100% 100%, 0 100%)',
+          ],
+          x: [4, -4, 4, -4, 4],
+        }}
+        transition={{
+          duration: 0.3,
+          repeat: Infinity,
+          repeatDelay: 1.5,
+          delay: 0.15,
         }}
       >
         {text}
-      </span>
-      <span
-        className="absolute inset-0 opacity-70 text-pink-500"
-        style={{
-          clipPath: 'polygon(0 55%, 100% 55%, 100% 100%, 0 100%)',
-          transform: 'translateX(2px)',
-        }}
-      >
-        {text}
-      </span>
+      </motion.span>
     </Component>
   );
 };
+
+
